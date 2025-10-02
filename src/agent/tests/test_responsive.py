@@ -22,13 +22,14 @@ async def test_responsive(page: Page, results: list, screenshot_dir: Path):
         responsive_results = []
 
         for viewport in viewports:
-            await page.set_viewport_size(
-                width=viewport["width"],
-                height=viewport["height"]
-            )
+            # Set viewport size (only pass width and height)
+            await page.set_viewport_size({
+                "width": viewport["width"],
+                "height": viewport["height"]
+            })
             await page.wait_for_timeout(1000)
 
-            # Screenshot
+            # Screenshot with device name
             await page.screenshot(
                 path=screenshot_dir / f"responsive_{viewport['name']}.png"
             )
