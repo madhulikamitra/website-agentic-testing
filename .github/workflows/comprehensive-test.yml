@@ -1,0 +1,42 @@
+name: Comprehensive Website Tests
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # Daily at 9 AM
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  comprehensive-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        playwright install chromium
+        playwright install-deps chromium
+
+    - name: Run comprehensive tests
+      env:
+        TARGET_URL: https://bsm.org.au/
+        HEADLESS_MODE: true
+      run: |
+        python run_tests.py
+
+    - name: Upload results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: comprehensive-results
+        path: |
+          test_report.json
+          screenshots/

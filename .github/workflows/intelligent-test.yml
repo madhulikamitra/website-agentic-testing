@@ -1,0 +1,43 @@
+name: Intelligent AI-Driven Tests
+
+on:
+  schedule:
+    - cron: '0 21 * * *'  # Daily at 9 PM (different time)
+  workflow_dispatch:
+
+jobs:
+  intelligent-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install openai  # Add OpenAI for intelligent tests
+        playwright install chromium
+        playwright install-deps chromium
+
+    - name: Run intelligent tests
+      env:
+        TARGET_URL: https://bsm.org.au/
+        HEADLESS_MODE: true
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      run: |
+        python run_intelligent_tests.py
+
+    - name: Upload results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: intelligent-results
+        path: |
+          test_report.json
+          screenshots/
+          agent_memory.db
